@@ -35,14 +35,14 @@ vector<string> split(string line) {
     return words;
 }
 
-// Print all rows as an aligned table
+// Print all rows as an aligned table (with a line after each record)
 void showTable(vector<map<string, string>>& table) {
     if (table.empty()) {
         cout << "Table is empty.\n";
         return;
     }
 
-    // Collect all unique column names
+    // Collect all unique column names across every record
     set<string> cols;
     for (auto& row : table) {
         for (auto& p : row) {
@@ -84,7 +84,7 @@ void showTable(vector<map<string, string>>& table) {
     }
     cout << "\n";
 
-    // Print each row
+    // Print each row followed by a separator line
     for (auto& row : table) {
         cout << "|";
         for (auto& col : cols) {
@@ -92,14 +92,13 @@ void showTable(vector<map<string, string>>& table) {
             cout << " " << left << setw(width[col]) << val << " |";
         }
         cout << "\n";
-    }
 
-    // Print bottom border
-    cout << "+";
-    for (auto& col : cols) {
-        cout << string(width[col] + 2, '-') << "+";
+        cout << "+";
+        for (auto& col : cols) {
+            cout << string(width[col] + 2, '-') << "+";
+        }
+        cout << "\n";
     }
-    cout << "\n";
 
     cout << table.size() << " row(s) found.\n";
 }
@@ -109,7 +108,7 @@ int main() {
     string line;
 
     cout << "Mini In-Memory Database\n";
-    cout << "Commands: INSERT key=value ... | SELECT ALL | QUIT\n\n";
+    cout << "Commands: INSERT key=value ... | SELECT ALL | HELP | QUIT\n\n";
 
     while (true) {
         cout << "db> ";
@@ -125,6 +124,13 @@ int main() {
             cout << "Bye!\n";
             break;
         }
+        else if (cmd == "HELP") {
+            cout << "Available commands:\n";
+            cout << "  INSERT key=value ...  - Add a record with any number of fields\n";
+            cout << "  SELECT ALL            - Display all records in an aligned table\n";
+            cout << "  HELP                  - List all implemented commands\n";
+            cout << "  QUIT                  - Exit the program\n";
+        }
         else if (cmd == "INSERT") {
             if (parts.size() < 2) {
                 cout << "Error: Nothing to insert. Example: INSERT name=Asha age=21\n";
@@ -134,8 +140,9 @@ int main() {
             map<string, string> row;
             bool valid = true;
 
+            // Loop handles an arbitrary number of key=value pairs
             for (int i = 1; i < (int)parts.size(); i++) {
-                int eq = parts[i].find('=');
+                size_t eq = parts[i].find('=');
                 if (eq == string::npos) {
                     cout << "Error: Missing '=' in '" << parts[i] << "'.\n";
                     valid = false;
@@ -167,7 +174,7 @@ int main() {
             }
         }
         else {
-            cout << "Error: Unknown command '" << parts[0] << "'.\n";
+            cout << "Error: Unknown command '" << parts[0] << "'. Type HELP for commands.\n";
         }
     }
 
